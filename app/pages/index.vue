@@ -116,7 +116,7 @@ function clearEmptySearch(value: string) {
       <form class="mx-auto flex max-w-7xl items-stretch gap-2" role="search" @submit.prevent="submitSearch">
         <BigSearch v-model="search" v-model:template="template" @update:model-value="clearEmptySearch" />
       </form>
-      <CatalogShowcase v-if="showcaseOpen" :search="appliedSearch" :brand-id="brandId" @close="closeShowcase" />
+      <CatalogShowcase v-if="showcaseOpen" @close="closeShowcase" />
       <div class="w-full min-w-0 mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12.5rem] lg:gap-10 gap-6">
         <section class="min-w-0 w-full sm:order-1 order-2" aria-label="Resultados da busca" :aria-busy="pending">
           <template v-if="template === 'grid'">

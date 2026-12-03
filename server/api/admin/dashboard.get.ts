@@ -1,4 +1,4 @@
-import { asc, desc, sql } from 'drizzle-orm'
+import { asc, count, desc, sql } from 'drizzle-orm'
 import { searchTerms } from '../../database/schema'
 
 interface RankedControl {
@@ -12,7 +12,18 @@ interface RankedControl {
 export default defineEventHandler(async event => {
   await requireAdmin(event)
   const db = identityDb(event)
-  const [rows, terms] = await Promise.all([
+  const query = getQuery(event)
+  const pageSize = 10
+  function offset(value: unknown) {
+    const page = typeof value === 'string' ? Number(value) : 1
+    return Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / pageSize)
+      ? (page - 1) * pageSize
+      : 0
+  }
+
+  const controlsOffset = offset(query.controlsPage)
+  const termsOffset = offset(query.termsPage)
+  const [rows, terms, controlTotals, termTotals] = await Promise.all([
     db.all<{
       id: string
       vipoCode: string
@@ -26,7 +37,7 @@ export default defineEventHandler(async event => {
         FROM remote_search_terms
         GROUP BY remote_control_id
         ORDER BY total DESC, remote_control_id
-        LIMIT 25
+        LIMIT ${pageSize} OFFSET ${controlsOffset}
       ), ranked_terms AS (
         SELECT hits.*, terms.term,
           ROW_NUMBER() OVER (
@@ -45,7 +56,9 @@ export default defineEventHandler(async event => {
       WHERE terms.position <= 10
       ORDER BY ranked.total DESC, controls.id, terms.position
     `),
-    db.select().from(searchTerms).orderBy(desc(searchTerms.searchCount), asc(searchTerms.term)).limit(25).all(),
+    db.select().from(searchTerms).orderBy(desc(searchTerms.searchCount), asc(searchTerms.term)).limit(pageSize).offset(termsOffset).all(),
+    db.all<{ total: number }>(sql`SELECT COUNT(DISTINCT remote_control_id) AS total FROM remote_search_terms`),
+    db.select({ total: count() }).from(searchTerms).all(),
   ])
   const controls = new Map<string, RankedControl>()
   for (const { id, vipoCode, name, searchCount, term, termCount } of rows) {
@@ -54,5 +67,13 @@ export default defineEventHandler(async event => {
     controls.set(id, control)
   }
 
-  return { controls: Array.from(controls.values()), terms }
+  return {
+    controls: Array.from(controls.values()),
+    terms,
+    controlsTotal: controlTotals[0]?.total ?? 0,
+    termsTotal: termTotals[0]?.total ?? 0,
+    controlsPage: controlsOffset / pageSize + 1,
+    termsPage: termsOffset / pageSize + 1,
+    pageSize,
+  }
 })

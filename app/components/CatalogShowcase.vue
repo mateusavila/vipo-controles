@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Control, ControlsResponse } from '~~/shared/types'
 
-const props = defineProps<{ search: string, brandId?: string }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const photos = shallowRef<Control[]>([])
@@ -26,7 +25,7 @@ onMounted(async () => {
     const pageSize = 100
     for (let page = 1; !abort.signal.aborted; page++) {
       const result = await request('/api/controls', {
-        query: { q: props.search || undefined, brandId: props.brandId, page, pageSize },
+        query: { page, pageSize },
         signal: abort.signal,
         retry: 0,
       })
@@ -80,7 +79,7 @@ onBeforeUnmount(() => {
       </Transition>
       <p v-if="pending" role="status">Carregando mostruário…</p>
       <p v-else-if="failed" role="alert">Não foi possível carregar o mostruário.</p>
-      <p v-else-if="!current">Nenhuma foto encontrada para esta busca.</p>
+      <p v-else-if="!current">Nenhuma foto disponível no catálogo.</p>
     </div>
   </dialog>
 </template>

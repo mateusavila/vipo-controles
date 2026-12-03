@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const route = useRoute()
+
 const adminLinks = [
   { label: 'Dashboard', to: '/admin' },
   { label: 'Controles', to: '/admin/controles' },
@@ -36,9 +37,8 @@ async function logout() {
         </UButton>
       </nav>
       <div class="flex items-center gap-2">
-        <UButton variant="outline" color="neutral" to="/">Página Inicial</UButton>
         <ThemeToggle />
-        <UButton variant="outline" color="error" @click="logout">Sair</UButton>
+        <UButton variant="outline" color="neutral" @click="logout">Sair</UButton>
       </div>
     </header>
     <main class="admin-main"><slot /></main>
