@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const route = useRoute()
-
 const adminLinks = [
   { label: 'Dashboard', to: '/admin' },
   { label: 'Controles', to: '/admin/controles' },
@@ -20,7 +19,7 @@ async function logout() {
 </script>
 <template>
   <div class="admin-shell">
-    <header class="admin-header">
+    <header class="admin-header flex-wrap gap-3">
       <nav class="flex flex-wrap gap-2" aria-label="Administração">
         <UButton
           v-for="link in user?.role === 'superadmin'
@@ -36,7 +35,11 @@ async function logout() {
           {{ link.label }}
         </UButton>
       </nav>
-      <UButton variant="outline" color="neutral" @click="logout">Sair</UButton>
+      <div class="flex items-center gap-2">
+        <UButton variant="outline" color="neutral" to="/">Página Inicial</UButton>
+        <ThemeToggle />
+        <UButton variant="outline" color="error" @click="logout">Sair</UButton>
+      </div>
     </header>
     <main class="admin-main"><slot /></main>
   </div>

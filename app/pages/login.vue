@@ -20,8 +20,8 @@ async function login() {
 }
 </script>
 <template>
-  <main class="mx-auto grid min-h-dvh max-w-98 content-center p-5">
-    <UCard>
+  <main class="grid min-h-dvh place-items-center bg-muted p-5 text-default">
+    <UCard class="w-full max-w-88">
       <template #header>
         <img src="/logo-vipo.webp" alt="Vipo Eletrônica" width="80" height="36" class="max-w-20 mx-auto mb-5">
         <h1 class="text-xl font-semibold text-center">Administração · Vipo Eletrônica</h1>

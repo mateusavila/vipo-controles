@@ -9,8 +9,8 @@ const limit = shallowRef(6)
 </script>
 
 <template>
-  <div class="w-full min-w-0 flex bg-white rounded-[12px] shadow sm:flex-nowrap flex-wrap">
-    <div class="sm:w-24 w-full flex justify-center p-4 bg-slate-100 sm:rounded-l-[12px] sm:rounded-t-none rounded-t-[12px]">
+  <div class="w-full min-w-0 flex bg-default rounded-[12px] shadow sm:flex-nowrap flex-wrap">
+    <div class="sm:w-24 w-full flex justify-center p-4 bg-elevated sm:rounded-l-[12px] sm:rounded-t-none rounded-t-[12px]">
       <img
         v-if="data.photoUrl"
         :src="data.photoUrl"

@@ -6,6 +6,27 @@ useSeoMeta({
   description: 'Busque aqui no nosso mostruário.',
 })
 
+const route = useRoute()
+const router = useRouter()
+const showcaseOpen = computed(() => route.query.mostruario === '1')
+
+function openShowcase() {
+  if (showcaseOpen.value) return
+  return router.push({
+    query: { ...route.query, mostruario: '1' },
+    hash: route.hash,
+    state: { vipoShowcaseEntry: true },
+  })
+}
+
+function closeShowcase() {
+  if (window.history.state?.vipoShowcaseEntry === true) {
+    router.back()
+    return
+  }
+  return router.replace({ query: { ...route.query, mostruario: undefined }, hash: route.hash })
+}
+
 const search = ref('')
 type CatalogTemplate = 'grid' | 'carousel'
 
@@ -90,11 +111,12 @@ function clearEmptySearch(value: string) {
 
 <template>
   <NuxtLayout name="main">
-    <Header />
+    <HeaderBlock catalog @showcase="openShowcase" />
     <main class="w-almost-full-mobile mx-auto lg:py-10 py-6 min-h-dvh">
       <form class="mx-auto flex max-w-7xl items-stretch gap-2" role="search" @submit.prevent="submitSearch">
         <BigSearch v-model="search" v-model:template="template" @update:model-value="clearEmptySearch" />
       </form>
+      <CatalogShowcase v-if="showcaseOpen" :search="appliedSearch" :brand-id="brandId" @close="closeShowcase" />
       <div class="w-full min-w-0 mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12.5rem] lg:gap-10 gap-6">
         <section class="min-w-0 w-full sm:order-1 order-2" aria-label="Resultados da busca" :aria-busy="pending">
           <template v-if="template === 'grid'">

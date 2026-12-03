@@ -12,7 +12,7 @@ useHead({
 </script>
 
 <template>
-  <div class="w-full bg-slate-50 font-open">
+  <div class="w-full bg-muted font-open">
     <slot />
   </div>
 </template>

@@ -17,3 +17,7 @@
 
   --breakpoint-xs: 25rem;
 }
+
+html:has(.showcase[open]) {
+  overflow: hidden;
+}
