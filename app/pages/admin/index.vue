@@ -45,11 +45,12 @@ const { data, error, status } = await useFetch('/api/admin/dashboard', {
           </tbody>
         </table>
       </div>
-      <div v-if="data.controlsTotal > data.pageSize" class="flex w-full justify-center mt-4">
+      <div v-if="data.controlsTotal > data.pageSize" class="flex w-full justify-center">
         <UPagination
           v-model:page="controlsPage"
           :total="data.controlsTotal"
           :items-per-page="data.pageSize"
+          :show-controls="false"
           :sibling-count="1"
           aria-label="Paginação de controles mais encontrados"
           class="max-w-full overflow-x-auto"
@@ -81,11 +82,12 @@ const { data, error, status } = await useFetch('/api/admin/dashboard', {
           </tbody>
         </table>
       </div>
-      <div v-if="data.termsTotal > data.pageSize" class="flex w-full justify-center mt-4">
+      <div v-if="data.termsTotal > data.pageSize" class="flex w-full justify-center">
         <UPagination
           v-model:page="termsPage"
           :total="data.termsTotal"
           :items-per-page="data.pageSize"
+          :show-controls="false"
           :sibling-count="1"
           aria-label="Paginação de termos mais buscados"
           class="max-w-full overflow-x-auto"

@@ -5,6 +5,7 @@ const adminLinks = [
   { label: 'Dashboard', to: '/admin' },
   { label: 'Controles', to: '/admin/controles' },
   { label: 'Marcas', to: '/admin/marcas' },
+  { label: 'Configurações', to: '/admin/configuracoes' },
 ]
 
 function isActive(path: string) {

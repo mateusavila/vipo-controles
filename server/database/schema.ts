@@ -14,3 +14,8 @@ export const identityPasswordTokens = sqliteTable('identity_password_tokens', {
 })
 
 export * from './catalog-schema'
+
+export const showcaseSettings = sqliteTable('showcase_settings', {
+  id: integer('id').primaryKey(),
+  durationSeconds: integer('duration_seconds').notNull().default(8),
+})

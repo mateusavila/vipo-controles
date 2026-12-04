@@ -174,6 +174,10 @@ try {
     await tx.execute('DROP INDEX IF EXISTS control_image_analyses_once')
     await tx.execute(`CREATE UNIQUE INDEX IF NOT EXISTS control_image_analyses_once_per_photo
       ON control_image_analyses (control_id, photo_hash) WHERE state IN ('running', 'done')`)
+    await tx.execute(`CREATE TABLE IF NOT EXISTS showcase_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      duration_seconds INTEGER NOT NULL DEFAULT 8 CHECK (duration_seconds BETWEEN 3 AND 10)
+    )`)
     await tx.commit()
   } finally {
     tx.close()
