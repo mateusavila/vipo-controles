@@ -7,7 +7,7 @@ const selected = defineModel<string | undefined>()
 </script>
 
 <template>
-  <div v-if="brands.length" role="group" aria-label="Filtrar por marca" class="lg:mt-10 mt-6 flex flex-wrap items-center justify-center gap-2">
+  <div v-if="brands.length" role="group" aria-label="Filtrar por marca" class="mt-6 flex flex-wrap items-center justify-center gap-2">
     <UButton class="sm:w-full sm:justify-center" type="button" color="neutral" :variant="selected ? 'outline' : 'solid'" :aria-pressed="!selected"
       @click="void (selected = undefined)">
       Todas as marcas

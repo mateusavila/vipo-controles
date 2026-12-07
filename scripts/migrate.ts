@@ -178,6 +178,16 @@ try {
       id INTEGER PRIMARY KEY CHECK (id = 1),
       duration_seconds INTEGER NOT NULL DEFAULT 8 CHECK (duration_seconds BETWEEN 3 AND 10)
     )`)
+    await tx.execute("CREATE TABLE IF NOT EXISTS public_cache_revision (id INTEGER PRIMARY KEY CHECK (id = 1), revision TEXT NOT NULL)")
+    await tx.execute("INSERT OR IGNORE INTO public_cache_revision VALUES (1, lower(hex(randomblob(16))))")
+    for (const table of ['remote_controls', 'brands', 'remote_control_brands', 'showcase_settings']) {
+      for (const operation of ['INSERT', 'UPDATE', 'DELETE']) {
+        await tx.execute(`CREATE TRIGGER IF NOT EXISTS cache_${table}_${operation}
+          AFTER ${operation} ON ${table} BEGIN
+          UPDATE public_cache_revision SET revision = lower(hex(randomblob(16))) WHERE id = 1;
+          END`)
+      }
+    }
     await tx.commit()
   } finally {
     tx.close()

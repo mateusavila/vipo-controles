@@ -1,1 +1,4 @@
-export default defineEventHandler(event => publicCatalogBrands(event))
+export default defineEventHandler(event => {
+  setResponseHeader(event, 'Cache-Control', 'no-store')
+  return publicCatalogBrands(event)
+})

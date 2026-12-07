@@ -4,6 +4,8 @@ import type { Control, ControlsResponse } from '~~/shared/types'
 const props = defineProps<{
   search: string
   brandId?: string
+  category?: string
+  expanded?: boolean
 }>()
 
 const viewport = useTemplateRef<HTMLDivElement>('viewport')
@@ -35,6 +37,7 @@ async function load() {
       query: {
         q: props.search || undefined,
         brandId: props.brandId,
+        category: props.category || undefined,
         page: nextPage.value,
         pageSize: 6,
       },
@@ -106,7 +109,7 @@ function previous() {
 }
 
 watch(
-  () => [props.search, props.brandId],
+  () => [props.search, props.brandId, props.category],
   () => {
     generation++
     items.value = []
@@ -163,7 +166,7 @@ onBeforeUnmount(() => {
         aria-roledescription="slide"
         :aria-label="`${position + 1} de ${total}`"
       >
-        <Carouseltem :data="item" />
+        <ControlItem v-if="expanded" :data="item" expanded /><Carouseltem v-else :data="item" />
       </div>
     </div>
 

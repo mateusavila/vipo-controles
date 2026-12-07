@@ -16,7 +16,8 @@ const listQuery = z.object({
   q: filter,
   name: filter,
   brand: filter,
-  brandId: z.uuid().optional(),
+  brandId: z.union([z.uuid(), z.literal('none')]).optional(),
+  category: z.enum(['tv', 'ac', 'receptor']).optional(),
   model: filter,
   vipoCode: filter,
   track: z.enum(['0', '1']).optional(),
@@ -63,47 +64,34 @@ async function attachBrands(db: Db, rows: ControlRow[]) {
 
 type ListQuery = z.output<typeof listQuery>
 
-let catalogGeneration = 0
 
-const cachedCatalog = defineCachedFunction(async (event: H3Event, generation: number) => {
+
+const cachedCatalog = defineCachedFunction(async (event: H3Event, generation: string) => {
   const db = identityDb(event)
   const rows = await db.select(controlFields).from(controls)
     .where(and(eq(controls.active, true), eq(controls.isDraft, false)))
     .orderBy(asc(controls.name), asc(controls.id)).all()
-  return { controls: await attachBrands(db, rows), brands: await listBrands(event) }
+  const items = await attachBrands(db, rows)
+  return { controls: items.map(item => ({ ...item, photoUrl: item.photoUrl ? `${item.photoUrl}?v=${generation}` : null })), brands: await listBrands(event) }
 }, {
-  name: 'public-catalog-v2', maxAge: 60, swr: false,
+  name: 'public-catalog-v2', maxAge: 60 * 60 * 24 * 30, swr: false,
   getKey: (_event, generation) => String(generation),
 })
 
 export async function publicCatalogBrands(event: H3Event) {
-  return (await cachedCatalog(event, catalogGeneration)).brands
+  return (await cachedCatalog(event, await publicCacheRevision(event))).brands
 }
 
 export async function rebuildPublicCatalog(event: H3Event) {
-  catalogGeneration++
-  await cachedCatalog(event, catalogGeneration)
+  await invalidatePublicCache(event)
+  await cachedCatalog(event, await publicCacheRevision(event))
 }
 
 export async function listControls(event: H3Event, publicOnly: boolean) {
   const query = await getValidatedQuery(event, listQuery.parse)
   if (!publicOnly) return queryControls(event, false, query)
 
-  const { controls: all, brands: allBrands } = await cachedCatalog(event, catalogGeneration)
-  const normalize = (value: string) => value.toLowerCase().replace(/\s+/g, ' ').trim()
-  const containsText = (value: string, term?: string) => !term || normalize(value).includes(normalize(term))
-  const words = normalize(query.q ?? '').split(' ').filter(Boolean)
-  const items = all.filter(item => {
-    const text = [item.name, item.vipoCode, item.originalRemoteCode ?? '', item.notes ?? '',
-      item.category === 'tv' ? 'tv televisão' : item.category === 'ac' ? 'ac ar condicionado ar-condicionado' : 'receptor',
-      ...item.brands.map(brand => brand.name), ...item.models].join(' ')
-    return words.every(word => containsText(text, word))
-      && containsText(item.name, query.name)
-      && (!query.vipoCode || item.vipoCode.toUpperCase() === query.vipoCode.toUpperCase())
-      && (!query.brand || item.brands.some(brand => containsText(brand.name, query.brand)))
-      && (!query.brandId || item.brands.some(brand => brand.id === query.brandId))
-      && (!query.model || item.models.some(model => containsText(model, query.model)))
-  })
+  const { items, allBrands } = await matchingPublicControls(event, query)
   const selectedBrand = allBrands.find(brand => brand.id === query.brandId)?.name
   const label = query.q?.trim() || [query.name, query.brand || selectedBrand, query.model, query.vipoCode].filter(Boolean).join(' ')
   if (query.track === '1' && query.page === 1 && label) {
@@ -111,6 +99,41 @@ export async function listControls(event: H3Event, publicOnly: boolean) {
   }
   const start = (query.page - 1) * query.pageSize
   return { items: items.slice(start, start + query.pageSize), total: items.length, page: query.page, pageSize: query.pageSize }
+}
+
+export async function matchingPublicControls(event: H3Event, query: ListQuery) {
+  const { controls: all, brands: allBrands } = await cachedCatalog(event, await publicCacheRevision(event))
+  const normalize = (value: string) => value.toLowerCase().replace(/\s+/g, ' ').trim()
+  const containsText = (value: string, term?: string) => !term || normalize(value).includes(normalize(term))
+  const words = normalize(query.q ?? '').split(' ').filter(Boolean)
+  const items = all.filter(item => {
+    const text = [item.name, item.vipoCode, item.originalRemoteCode ?? '', item.notes ?? '',
+      item.category === 'tv' ? 'tv televisão' : item.category === 'ac' ? 'ac ar condicionado ar-condicionado' : 'receptor',
+      ...item.brands.map(brand => brand.name), ...item.models].join(' ')
+    return (!query.category || item.category === query.category)
+      && words.every(word => containsText(text, word))
+      && containsText(item.name, query.name)
+      && (!query.vipoCode || item.vipoCode.toUpperCase() === query.vipoCode.toUpperCase())
+      && (!query.brand || item.brands.some(brand => containsText(brand.name, query.brand)))
+      && (!query.brandId || (query.brandId === 'none' ? !item.brands.length : item.brands.some(brand => brand.id === query.brandId)))
+      && (!query.model || item.models.some(model => containsText(model, query.model)))
+  })
+  return { items, allBrands }
+}
+
+export async function publicBrandGroups(event: H3Event) {
+  const query = await getValidatedQuery(event, listQuery.parse)
+  const { items } = await matchingPublicControls(event, query)
+  const groups = new Map<string, { id: string; name: string; total: number }>()
+  for (const item of items) {
+    for (const brand of item.brands.length ? item.brands : [{ id: "none", name: "Sem marca" }]) {
+      if (query.brandId && query.brandId !== brand.id) continue
+      const group = groups.get(brand.id) ?? { ...brand, total: 0 }
+      group.total++
+      groups.set(brand.id, group)
+    }
+  }
+  return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
 }
 
 async function recordCachedSearch(db: Db, label: string, ids: string[]) {

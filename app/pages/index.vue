@@ -1,9 +1,9 @@
 <script setup lang="ts">
 useHead({
-  title: 'Busca mostruário • Vipo Eletrônica'
+  title: 'Catálogo de Controles • Vipo Eletrônica'
 })
 useSeoMeta({
-  description: 'Busque aqui no nosso mostruário.',
+  description: 'Este é o catálogo de controles da Vipo Eletrônicos.',
 })
 
 const route = useRoute()
@@ -28,7 +28,7 @@ function closeShowcase() {
 }
 
 const search = ref('')
-type CatalogTemplate = 'grid' | 'carousel'
+type CatalogTemplate = 'grid' | 'carousel' | 'brands'
 
 const template = useCookie<CatalogTemplate>('catalog-template', {
   default: () => 'grid',
@@ -40,11 +40,14 @@ const template = useCookie<CatalogTemplate>('catalog-template', {
 const carouselOpened = ref(template.value === 'carousel')
 const appliedSearch = ref('')
 const brandId = ref<string>()
+const category = ref('')
+const expanded = useCookie<boolean>('catalog-expanded', { default: () => false })
 const page = ref(1)
 const track = ref(false)
 const query = computed(() => ({
   q: appliedSearch.value || undefined,
   brandId: brandId.value,
+  category: category.value || undefined,
   page: page.value,
 }))
 
@@ -68,7 +71,7 @@ function loadControls(recordSearch = false) {
   if (template.value === 'grid') return refresh()
   if (recordSearch) {
     return $fetch('/api/controls', {
-      query: { q: appliedSearch.value || undefined, brandId: brandId.value, track: '1', pageSize: 1 },
+      query: { q: appliedSearch.value || undefined, brandId: brandId.value, category: category.value || undefined, track: '1', pageSize: 1 },
       retry: 0,
     }).catch(() => {})
   }
@@ -128,7 +131,7 @@ function clearEmptySearch(value: string) {
               <UButton type="button" class="mt-3" variant="outline" @click="() => loadControls()">Tentar novamente</UButton>
             </div>
             <Grid v-else-if="data?.items.length">
-              <ControlItem v-for="item in data.items" :key="item.id" :data="item" />
+              <ControlItem v-for="item in data.items" :key="item.id" :data="item" :expanded="expanded" />
             </Grid>
             <UEmpty v-else title="Nenhum controle encontrado" class="mt-6" />
 
@@ -154,11 +157,14 @@ function clearEmptySearch(value: string) {
               </UPagination>
             </div>
           </template>
+          <BrandCatalog v-if="template === 'brands'" :search="appliedSearch" :brand-id="brandId" :category="category" :expanded="expanded" />
           <div v-if="carouselOpened" v-show="template === 'carousel'">
-            <ControlCarousel :search="appliedSearch" :brand-id="brandId" />
+            <ControlCarousel :search="appliedSearch" :brand-id="brandId" :category="category" :expanded="expanded" />
           </div>
         </section>
         <aside class="min-w-0 w-full sm:order-2 order-1">
+          <FormatItemToggle v-model="expanded" />
+          <CategoryFilters v-model="category" @update:model-value="page = 1; loadControls()" />
           <template v-if="brands">
             <BrandFilters :model-value="brandId" :brands="brands" @update:model-value="selectBrand" />
           </template>

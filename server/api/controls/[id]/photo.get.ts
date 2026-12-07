@@ -12,7 +12,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 404, message: 'Foto não encontrada' })
   }
   if (!photo.active) await requireAdmin(event)
-  setResponseHeader(event, 'Cache-Control', photo.active ? 'public, no-cache' : 'private, no-store')
+  setResponseHeader(event, 'Cache-Control', photo.active ? (getQuery(event).v ? 'public, max-age=2592000, immutable' : 'public, no-cache') : 'private, no-store')
   setResponseHeader(event, 'X-Content-Type-Options', 'nosniff')
   return send(event, photo.bytes, photo.mime)
 })
