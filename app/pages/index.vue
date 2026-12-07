@@ -1,9 +1,9 @@
 <script setup lang="ts">
 useHead({
-  title: 'Catálogo de Controles • Vipo Eletrônica'
+  title: 'Busca mostruário • Vipo Eletrônica'
 })
 useSeoMeta({
-  description: 'Este é o catálogo de controles da Vipo Eletrônicos.',
+  description: 'Busque aqui no nosso mostruário.',
 })
 
 const route = useRoute()
@@ -41,6 +41,16 @@ const carouselOpened = ref(template.value === 'carousel')
 const appliedSearch = ref('')
 const brandId = ref<string>()
 const category = ref('')
+const filtersOpen = ref(false)
+function applyMobileFilters(value: { category: string; brandId?: string; expanded: boolean }) {
+  category.value = value.category
+  brandId.value = value.brandId
+  expanded.value = value.expanded
+  appliedSearch.value = search.value.trim()
+  page.value = 1
+  filtersOpen.value = false
+  void loadControls(Boolean(appliedSearch.value || brandId.value))
+}
 const expanded = useCookie<boolean>('catalog-expanded', { default: () => false })
 const page = ref(1)
 const track = ref(false)
@@ -116,9 +126,12 @@ function clearEmptySearch(value: string) {
   <NuxtLayout name="main">
     <HeaderBlock catalog @showcase="openShowcase" />
     <main class="w-almost-full-mobile mx-auto lg:py-10 py-6 min-h-dvh">
-      <form class="mx-auto flex max-w-7xl items-stretch gap-2" role="search" @submit.prevent="submitSearch">
-        <BigSearch v-model="search" v-model:template="template" @update:model-value="clearEmptySearch" />
+      <form class="sticky top-0 z-20 mx-auto flex max-w-7xl items-stretch gap-2 bg-muted py-3" role="search" @submit.prevent="submitSearch">
+        <BigSearch v-model="search" v-model:template="template" @update:model-value="clearEmptySearch" :filters-active="Boolean(category || brandId || expanded)" @filters="filtersOpen = true" />
       </form>
+      <CatalogMobileFilters v-if="filtersOpen" :brands="brands ?? []" :brands-error="Boolean(brandsError)"
+        :category="category" :brand-id="brandId" :expanded="expanded"
+        @apply="applyMobileFilters" @close="filtersOpen = false" @retry="() => refreshBrands()" />
       <CatalogShowcase v-if="showcaseOpen" @close="closeShowcase" />
       <div class="w-full min-w-0 mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12.5rem] lg:gap-10 gap-6">
         <section class="min-w-0 w-full sm:order-1 order-2" aria-label="Resultados da busca" :aria-busy="pending">
@@ -162,7 +175,7 @@ function clearEmptySearch(value: string) {
             <ControlCarousel :search="appliedSearch" :brand-id="brandId" :category="category" :expanded="expanded" />
           </div>
         </section>
-        <aside class="min-w-0 w-full sm:order-2 order-1">
+        <aside class="hidden sm:block min-w-0 w-full sm:order-2 order-1">
           <FormatItemToggle v-model="expanded" />
           <CategoryFilters v-model="category" @update:model-value="page = 1; loadControls()" />
           <template v-if="brands">

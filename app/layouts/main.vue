@@ -19,6 +19,6 @@ useHead({
 
 <style>
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 </style>
