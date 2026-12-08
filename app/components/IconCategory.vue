@@ -8,6 +8,7 @@ const props = defineProps<{
 const categories = {
   tv: { label: 'TV', icon: 'i-lucide-tv' },
   ac: { label: 'Ar-condicionado', icon: 'i-lucide-air-vent' },
+  smart_box: { label: 'Smart Box', icon: 'i-lucide-box' },
   receptor: { label: 'Receptor', icon: 'i-lucide-satellite-dish' },
 } satisfies Record<Control['category'], { label: string; icon: string }>
 

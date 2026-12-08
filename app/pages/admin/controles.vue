@@ -17,6 +17,7 @@ const categories = [
   { label: 'TV', value: 'tv' },
   { label: 'Ar-condicionado', value: 'ac' },
   { label: 'Receptor', value: 'receptor' },
+  { label: 'Smart Box', value: 'smart_box' },
 ]
 const showEditor = ref(false)
 const loadingEditor = ref(false)

@@ -2,7 +2,7 @@ export interface Control {
   id: string
   vipoCode: string
   name: string
-  category: 'tv' | 'ac' | 'receptor'
+  category: 'tv' | 'ac' | 'receptor' | 'smart_box'
   originalRemoteCode: string | null
   photoUrl: string | null
   notes: string | null

@@ -4,7 +4,7 @@ import { createClient } from '@libsql/client'
 function createControls(table: string) {
   return `CREATE TABLE IF NOT EXISTS ${table} (
       id TEXT PRIMARY KEY NOT NULL, vipo_code TEXT NOT NULL UNIQUE,
-      category TEXT NOT NULL CHECK (category IN ('tv', 'ac', 'receptor')),
+      category TEXT NOT NULL CHECK (category IN ('tv', 'ac', 'receptor', 'smart_box')),
       name TEXT NOT NULL, original_remote_code TEXT, photo_url TEXT,
       photo_bytes BLOB, photo_mime TEXT, notes TEXT,
       models TEXT NOT NULL DEFAULT '[]', active INTEGER NOT NULL DEFAULT 1, is_draft INTEGER NOT NULL DEFAULT 0
@@ -128,7 +128,7 @@ try {
     }
 
     const schema = await tx.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'remote_controls'")
-    if (!String(schema.rows[0]?.sql).includes("'receptor'")) {
+    if (!String(schema.rows[0]?.sql).includes("'smart_box'")) {
       const controlColumns = 'id, vipo_code, category, name, original_remote_code, photo_url, photo_bytes, photo_mime, notes, models, active, is_draft'
       await tx.execute(createControls('remote_controls_new'))
       await tx.execute(createBrandLinks('remote_control_brands_new', 'remote_controls_new'))

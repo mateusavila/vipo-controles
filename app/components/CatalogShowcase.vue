@@ -142,6 +142,7 @@ onBeforeUnmount(() => {
             <option value="">Todas as categorias</option>
             <option value="tv">TV</option>
             <option value="receptor">Receptor</option>
+            <option value="smart_box">Smart Box</option>
             <option value="ac">Ar Condicionado</option>
           </select>
         </label>

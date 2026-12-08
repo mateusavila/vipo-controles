@@ -17,7 +17,7 @@ const listQuery = z.object({
   name: filter,
   brand: filter,
   brandId: z.union([z.uuid(), z.literal('none')]).optional(),
-  category: z.enum(['tv', 'ac', 'receptor']).optional(),
+  category: z.enum(['tv', 'ac', 'receptor', 'smart_box']).optional(),
   model: filter,
   vipoCode: filter,
   track: z.enum(['0', '1']).optional(),
@@ -108,7 +108,7 @@ export async function matchingPublicControls(event: H3Event, query: ListQuery) {
   const words = normalize(query.q ?? '').split(' ').filter(Boolean)
   const items = all.filter(item => {
     const text = [item.name, item.vipoCode, item.originalRemoteCode ?? '', item.notes ?? '',
-      item.category === 'tv' ? 'tv televisão' : item.category === 'ac' ? 'ac ar condicionado ar-condicionado' : 'receptor',
+      item.category === 'tv' ? 'tv televisão' : item.category === 'ac' ? 'ac ar condicionado ar-condicionado' : item.category === 'smart_box' ? 'smart box smartbox' : 'receptor',
       ...item.brands.map(brand => brand.name), ...item.models].join(' ')
     return (!query.category || item.category === query.category)
       && words.every(word => containsText(text, word))
@@ -180,7 +180,7 @@ async function queryControls(event: H3Event, publicOnly: boolean, query: ListQue
   }
   if (model) fields.push(modelMatch(model))
   if (term) {
-    const controlText = sql`${controls.name} || ' ' || ${controls.vipoCode} || ' ' || coalesce(${controls.originalRemoteCode}, '') || ' ' || coalesce(${controls.notes}, '') || ' ' || CASE ${controls.category} WHEN 'tv' THEN 'tv televisão' WHEN 'ac' THEN 'ac ar condicionado ar-condicionado' WHEN 'receptor' THEN 'receptor' END`
+    const controlText = sql`${controls.name} || ' ' || ${controls.vipoCode} || ' ' || coalesce(${controls.originalRemoteCode}, '') || ' ' || coalesce(${controls.notes}, '') || ' ' || CASE ${controls.category} WHEN 'tv' THEN 'tv televisão' WHEN 'ac' THEN 'ac ar condicionado ar-condicionado' WHEN 'receptor' THEN 'receptor' WHEN 'smart_box' THEN 'smart box smartbox' END`
     for (const word of term.split(' ')) {
       fields.push(or(contains(controlText, word), brandMatch(contains(brands.name, word)), modelMatch(word))!)
     }
